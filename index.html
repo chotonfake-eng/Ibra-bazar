@@ -212,6 +212,13 @@ body{perspective:1400px}
 .adminProductInfo{flex:1;min-width:0}.adminProductInfo strong{display:block;font-size:11px;color:#f1e7d4}.adminProductInfo small{font-size:9px;color:#b2a58f}
 .adminProductActions{display:flex;gap:6px}.adminProductActions button{padding:8px 10px;font-size:9px}
 @media(max-width:520px){.adminPanel{padding:17px}.adminTwo{gap:8px}.adminProduct{gap:8px}.adminProductActions{flex-direction:column}.adminProductActions button{padding:6px}}
+/* Shopping bag quantity controls */
+.cartLineInfo{flex:1;min-width:0}
+.qtyControl{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px}
+.qtyControl>button:not(.filter){width:27px;height:27px;border:1px solid #8d6d36;background:#17130d;color:#e8ca83;font-size:16px}
+.qtyControl>span{font-size:10px;color:#e7d9bd;min-width:42px}
+.qtyControl .filter{padding:7px 9px;font-size:8px}
+@media(max-width:420px){.cartItem img{width:62px;height:78px}.qtyControl{gap:6px}}
 </style>
 </head>
 <body>
@@ -240,7 +247,7 @@ body{perspective:1400px}
 <div class="overlay" id="cartOverlay"><aside class="drawer"><div class="drawerTop"><h2>Your shopping bag</h2><button class="close" id="closeCart">×</button></div><div id="cartItems"></div><div class="cartBottom" id="cartBottom"></div></aside></div>
 <div class="modal" id="quickModal"><div class="modalBox"><button class="modalClose" id="closeQuick">×</button><img id="quickImg" src="" alt="Selected item"><div class="modalText"><div class="kicker" id="quickCat"></div><h2 id="quickName"></h2><div class="price" id="quickPrice"></div><p id="quickDescription">A considered piece from the IBRA BAZAR sample catalogue.</p><div class="variantFields"><label>SELECT SIZE<select id="quickSize"></select></label><label>SELECT COLOUR<select id="quickColor"></select></label></div><p class="notice">Sample catalogue only. Actual variants and availability must be confirmed before launch.</p><button class="darkbtn" id="quickAdd">Add to bag <span>＋</span></button></div></div></div>
 <div class="adminOverlay" id="adminOverlay" aria-hidden="true"><section class="adminPanel"><div class="adminTop"><div><div class="kicker">IBRA BAZAR · STUDIO</div><h2>Store Manager</h2><p>Demo product manager — changes save only in this browser.</p></div><button class="close" id="adminClose" aria-label="Close">×</button></div><div class="adminNotice">DEMO MODE · No secure login or shared database is connected.</div><div class="adminStats" id="adminStats"></div><form id="productForm" class="adminForm"><h3 id="formHeading">Add a product</h3><input type="hidden" id="editId"><label>PRODUCT NAME<input id="adminName" required maxlength="70" placeholder="e.g. Signature Overshirt"></label><div class="adminTwo"><label>CATEGORY<select id="adminCat"><option>Clothing</option><option>Watches</option><option>Footwear</option><option>Accessories</option></select></label><label>GENDER<select id="adminGender"><option>Men</option><option>Women</option><option>Kids</option><option>Unisex</option></select></label></div><div class="adminTwo"><label>PRICE (₹)<input id="adminPrice" type="number" min="1" max="1000000" required placeholder="1299"></label><label>TAG<input id="adminTag" maxlength="24" placeholder="New arrival"></label></div><label>IMAGE URL (HTTPS)<input id="adminImage" type="url" required placeholder="https://…"></label><div class="adminActions"><button class="darkbtn" type="submit" id="saveProduct">Save product ↗</button><button class="filter" type="button" id="cancelEdit">Clear</button></div><p class="notice" id="adminFeedback" aria-live="polite"></p></form><div class="adminListHead"><h3>Catalogue</h3><span id="adminCount"></span></div><div id="adminProducts" class="adminProducts"></div></section></div>
-<div class="toast" id="toast">Added to your bag</div><div class="toast" id="toast">Added to your bag</div>
+<div class="toast" id="toast">Added to your bag</div>
 <script>
 const defaultProducts=[
 {id:1,name:'The Everyday Linen Shirt',cat:'Clothing',price:1290,tag:'New arrival',img:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80',gender:'Men'},
@@ -279,7 +286,18 @@ function openQuick(id){let p=productsData.find(x=>x.id===id),v=variantOptions(p)
 $('closeQuick').onclick=()=>$('quickModal').classList.remove('open');$('quickModal').onclick=e=>{if(e.target===$('quickModal'))$('quickModal').classList.remove('open')};
 $('quickAdd').onclick=()=>{addToBag(quickId,$('quickSize').value,$('quickColor').value);$('quickModal').classList.remove('open')};
 function addToBag(id,size='One size',color='Black'){let found=bag.find(x=>x.id===id&&x.size===size&&x.color===color);found?found.qty++:bag.push({id,qty:1,size,color});updateBag();toast('Added to your bag') }
-function updateBag(){$('cartCount').textContent=bag.reduce((n,x)=>n+x.qty,0);let wrap=$('cartItems');if(!bag.length){wrap.innerHTML='<div class="empty">Your bag is waiting for something lovely.</div>';$('cartBottom').innerHTML='';return}wrap.innerHTML=bag.map(x=>{let p=productsData.find(y=>y.id===x.id);return '<div class="cartItem"><img src="'+p.img+'" alt=""><div><h4>'+p.name+'</h4><p>'+money(p.price)+' · '+x.size+' · '+x.color+' · Qty '+x.qty+'</p><button class="filter" data-remove="'+p.id+'">Remove</button></div></div>'}).join('');let total=bag.reduce((n,x)=>n+productsData.find(p=>p.id===x.id).price*x.qty,0);$('cartBottom').innerHTML='<div class="priceRow"><b>Subtotal</b><b>'+money(total)+'</b></div><p class="notice">Checkout is not connected in this prototype.</p><button class="darkbtn" style="width:100%;justify-content:space-between" id="checkout">Continue <span>↗</span></button>';$('cartBottom').querySelector('#checkout').onclick=()=>toast('Online checkout will be added before launch');wrap.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{bag=bag.filter(x=>x.id!==+b.dataset.remove);updateBag()})}
+function updateBag(){
+ $('cartCount').textContent=bag.reduce((n,x)=>n+x.qty,0);
+ let wrap=$('cartItems');
+ bag=bag.filter(x=>productsData.some(p=>p.id===x.id));
+ if(!bag.length){wrap.innerHTML='<div class="empty">Your bag is waiting for something lovely.</div>';$('cartBottom').innerHTML='';return}
+ wrap.innerHTML=bag.map((x,i)=>{let p=productsData.find(y=>y.id===x.id);return '<div class="cartItem"><img src="'+escapeHTML(p.img)+'" alt=""><div class="cartLineInfo"><h4>'+escapeHTML(p.name)+'</h4><p>'+money(p.price)+' · '+escapeHTML(x.size)+' · '+escapeHTML(x.color)+'</p><div class="qtyControl"><button type="button" data-qty="'+i+'" data-delta="-1" aria-label="Decrease quantity">−</button><span>Qty '+x.qty+'</span><button type="button" data-qty="'+i+'" data-delta="1" aria-label="Increase quantity">＋</button><button class="filter" type="button" data-remove-line="'+i+'">Remove</button></div></div></div>'}).join('');
+ let total=bag.reduce((n,x)=>n+productsData.find(p=>p.id===x.id).price*x.qty,0);
+ $('cartBottom').innerHTML='<div class="priceRow"><b>Subtotal</b><b>'+money(total)+'</b></div><p class="notice">Checkout is not connected in this prototype.</p><button class="darkbtn" style="width:100%;justify-content:space-between" id="checkout">Continue <span>↗</span></button>';
+ $('cartBottom').querySelector('#checkout').onclick=()=>toast('Online checkout will be added before launch');
+ wrap.querySelectorAll('[data-qty]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.qty),delta=Number(b.dataset.delta);if(!bag[i])return;bag[i].qty=Math.max(1,Math.min(99,bag[i].qty+delta));updateBag()});
+ wrap.querySelectorAll('[data-remove-line]').forEach(b=>b.onclick=()=>{bag.splice(Number(b.dataset.removeLine),1);updateBag();toast('Item removed')});
+}
 $('cartBtn').onclick=()=>$('cartOverlay').classList.add('open');$('closeCart').onclick=()=>$('cartOverlay').classList.remove('open');$('cartOverlay').onclick=e=>{if(e.target===$('cartOverlay'))$('cartOverlay').classList.remove('open')};
 $('wishlistBtn').onclick=()=>{activeCat='All';term='';$('search').value='';render();$('shop').scrollIntoView({behavior:'smooth'});toast(saved.size?saved.size+' saved item(s) — tap ♥ to view':'Your wishlist is empty')};
 $('menuBtn').onclick=()=>$('mobileMenu').classList.toggle('open');$('mobileMenu').querySelectorAll('a').forEach(a=>a.onclick=()=>$('mobileMenu').classList.remove('open'));
