@@ -164,6 +164,21 @@ body{perspective:1400px}
 @media(max-width:600px){.collection:hover,.product:hover .productImage,.editorialBox:hover{transform:translateY(-3px)}.heroCopy:after{width:150px;height:150px;right:-70px}.heroStamp{transform:translateZ(25px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* Motion polish: reveal, spotlight and page progress */
+#ibraProgress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,#8b672f,#f2d58d,#fff0b8);z-index:1000;box-shadow:0 0 12px #e7c77c;pointer-events:none}
+.reveal-ready .section,.reveal-ready .editorial,.reveal-ready .newsletter,.reveal-ready .ticker{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal-ready .section.is-visible,.reveal-ready .editorial.is-visible,.reveal-ready .newsletter.is-visible,.reveal-ready .ticker.is-visible{opacity:1;transform:translateY(0)}
+.product{transition:filter .35s}
+.product:hover{filter:brightness(1.06)}
+.productImage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#f2d58d18,transparent 42%,#0003);opacity:0;transition:opacity .45s}
+.product:hover .productImage:after{opacity:1}
+.collection:before{content:"";position:absolute;inset:8px;border:1px solid #e0c17d70;z-index:2;pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .45s,transform .45s}
+.collection:hover:before{opacity:1;transform:scale(1)}
+#ibraTop{position:fixed;right:18px;bottom:18px;z-index:40;width:42px;height:42px;border:1px solid #d6b56f;background:#111;color:#e8ca83;border-radius:50%;font-size:18px;box-shadow:0 8px 25px #0009;opacity:0;pointer-events:none;transform:translateY(12px);transition:.3s}
+#ibraTop.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.reveal-ready .section,.reveal-ready .editorial,.reveal-ready .newsletter,.reveal-ready .ticker{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
@@ -208,7 +223,8 @@ const $=id=>document.getElementById(id),money=n=>'₹'+n.toLocaleString('en-IN')
 function render(){let list=productsData.filter(p=>(activeCat==='All'||p.cat===activeCat)&&(activeGender==='All'||p.gender===activeGender||p.gender==='Unisex')&&(p.name+' '+p.cat+' '+p.gender).toLowerCase().includes(term));let s=$('sort').value;if(s==='low')list.sort((a,b)=>a.price-b.price);if(s==='high')list.sort((a,b)=>b.price-a.price);$('products').innerHTML=list.length?list.map(p=>'<article class="product"><div class="productImage"><img src="'+p.img+'" alt="'+p.name+'" loading="lazy"><span class="productTag">'+p.tag+'</span><button class="wish '+(saved.has(p.id)?'saved':'')+'" data-wish="'+p.id+'" aria-label="Save item">'+(saved.has(p.id)?'♥':'♡')+'</button><button class="quick" data-quick="'+p.id+'">Quick view · '+money(p.price)+'</button></div><div class="productInfo"><small>'+p.gender+' · '+p.cat+'</small><h3>'+p.name+'</h3><div class="priceRow"><span class="price">'+money(p.price)+'</span><span class="stars">★★★★★</span></div></div></article>').join(''):'<div class="empty">No pieces found. Try a different search.</div>';document.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{let id=+b.dataset.wish;saved.has(id)?saved.delete(id):saved.add(id);render();toast(saved.has(id)?'Saved to your wishlist':'Removed from wishlist')});document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>openQuick(+b.dataset.quick))}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));render()});
-document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.jump;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x.dataset.cat===activeCat));render()});\ndocument.querySelectorAll('[data-gender]').forEach(b=>b.onclick=()=>{activeGender=b.dataset.gender;document.querySelectorAll('[data-gender]').forEach(x=>x.classList.toggle('active',x===b));render()});
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.jump;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x.dataset.cat===activeCat));render()});
+document.querySelectorAll('[data-gender]').forEach(b=>b.onclick=()=>{activeGender=b.dataset.gender;document.querySelectorAll('[data-gender]').forEach(x=>x.classList.toggle('active',x===b));render()});
 $('search').oninput=e=>{term=e.target.value.toLowerCase().trim();render()};$('sort').onchange=render;$('searchFocus').onclick=()=>{$('search').focus();$('shop').scrollIntoView({behavior:'smooth'})};
 function openQuick(id){let p=productsData.find(x=>x.id===id);quickId=id;$('quickImg').src=p.img;$('quickImg').alt=p.name;$('quickCat').textContent=p.cat;$('quickName').textContent=p.name;$('quickPrice').textContent=money(p.price);$('quickModal').classList.add('open')}
 $('closeQuick').onclick=()=>$('quickModal').classList.remove('open');$('quickModal').onclick=e=>{if(e.target===$('quickModal'))$('quickModal').classList.remove('open')};
@@ -219,6 +235,35 @@ $('cartBtn').onclick=()=>$('cartOverlay').classList.add('open');$('closeCart').o
 $('wishlistBtn').onclick=()=>{activeCat='All';term='';$('search').value='';render();$('shop').scrollIntoView({behavior:'smooth'});toast(saved.size?saved.size+' saved item(s) — tap ♥ to view':'Your wishlist is empty')};
 $('menuBtn').onclick=()=>$('mobileMenu').classList.toggle('open');$('mobileMenu').querySelectorAll('a').forEach(a=>a.onclick=()=>$('mobileMenu').classList.remove('open'));
 $('newsletter').onsubmit=e=>{e.preventDefault();toast('Thanks! Signup will be enabled at launch.');e.target.reset()};
+
+/* IBRA motion system: scroll reveal, progress and subtle pointer depth */
+const progress=document.createElement('div');progress.id='ibraProgress';document.body.appendChild(progress);
+const topButton=document.createElement('button');topButton.id='ibraTop';topButton.type='button';topButton.setAttribute('aria-label','Back to top');topButton.textContent='↑';document.body.appendChild(topButton);
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function updateScrollEffects(){
+ const max=document.documentElement.scrollHeight-window.innerHeight;
+ progress.style.width=(max>0?(window.scrollY/max)*100:0)+'%';
+ topButton.classList.toggle('visible',window.scrollY>500);
+}
+window.addEventListener('scroll',updateScrollEffects,{passive:true});updateScrollEffects();
+topButton.addEventListener('click',()=>window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}));
+if(!reduceMotion&&'IntersectionObserver' in window){
+ document.body.classList.add('reveal-ready');
+ const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}
+ }),{threshold:.08});
+ document.querySelectorAll('.section,.editorial,.newsletter,.ticker').forEach(el=>revealObserver.observe(el));
+}
+if(!reduceMotion&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+ document.querySelectorAll('.productImage,.collection,.heroGrid').forEach(card=>{
+  card.addEventListener('pointermove',event=>{
+   const rect=card.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width,y=(event.clientY-rect.top)/rect.height;
+   card.style.setProperty('--pointer-x',(x*100)+'%');card.style.setProperty('--pointer-y',(y*100)+'%');
+  });
+  card.addEventListener('pointerleave',()=>{card.style.removeProperty('--pointer-x');card.style.removeProperty('--pointer-y')});
+ });
+}
+
 render();updateBag();
 </script>
 </body></html>
