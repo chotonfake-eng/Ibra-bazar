@@ -191,6 +191,27 @@ body{perspective:1400px}
 .variantFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
 .variantFields select{width:100%;min-width:0}
 @media(max-width:600px){.advancedFilters{gap:10px;padding:12px}.advancedFilters label{flex:1;min-width:calc(50% - 8px)}.advancedFilters select{width:100%;min-width:0}.advancedFilters .priceFilter{min-width:100%}.advancedFilters #clearFilters{flex:1}.variantFields{gap:8px}}
+
+/* Store manager prototype */
+.adminOverlay{position:fixed;inset:0;z-index:120;background:#000d;display:none;justify-content:flex-end;backdrop-filter:blur(8px)}
+.adminOverlay.open{display:flex}
+.adminPanel{width:min(650px,100%);height:100%;overflow:auto;background:#0d0c0a;color:#f3ead8;padding:25px;border-left:1px solid #9c783e;box-shadow:-25px 0 80px #000b}
+.adminTop{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;border-bottom:1px solid #4e3c22;padding-bottom:18px}
+.adminTop h2{font:500 35px var(--serif);margin:7px 0}.adminTop p{font-size:11px;color:#a99f8e;margin:0}
+.adminNotice{margin:16px 0;padding:11px;border:1px solid #8c6a32;color:#e0c27f;font-size:9px;letter-spacing:1px}
+.adminStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.adminStat{padding:14px;background:#19150e;border:1px solid #4b391f}.adminStat strong{display:block;color:#f0d69e;font:24px var(--serif)}.adminStat span{font-size:8px;letter-spacing:1px;color:#b4a78f}
+.adminForm{padding:18px;background:#15120d;border:1px solid #594526}
+.adminForm h3,.adminListHead h3{font:500 23px var(--serif);margin:0 0 15px;color:#f2e8d6}
+.adminForm label{display:flex;flex-direction:column;gap:7px;margin:10px 0;color:#d6b56f;font-size:8px;letter-spacing:1.4px}
+.adminForm input,.adminForm select{width:100%;padding:11px;background:#090909;border:1px solid #574326;color:#f3ead8;font-size:12px;letter-spacing:0}
+.adminTwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.adminActions{display:flex;gap:10px;flex-wrap:wrap}.adminActions .darkbtn{margin-top:8px}
+.adminListHead{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}.adminListHead span{font-size:10px;color:#c9b88e}
+.adminProduct{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #3a2e1c}
+.adminProduct img{width:55px;height:65px;object-fit:cover;border:1px solid #5b4728}
+.adminProductInfo{flex:1;min-width:0}.adminProductInfo strong{display:block;font-size:11px;color:#f1e7d4}.adminProductInfo small{font-size:9px;color:#b2a58f}
+.adminProductActions{display:flex;gap:6px}.adminProductActions button{padding:8px 10px;font-size:9px}
+@media(max-width:520px){.adminPanel{padding:17px}.adminTwo{gap:8px}.adminProduct{gap:8px}.adminProductActions{flex-direction:column}.adminProductActions button{padding:6px}}
 </style>
 </head>
 <body>
@@ -215,12 +236,13 @@ body{perspective:1400px}
 <section class="editorial" id="story"><div class="editorialBox"><div class="editorialImage"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=85" alt="Fashion editorial portrait"></div><div class="editorialCopy"><div class="kicker">A point of view</div><h2>Not just what you wear. How you feel.</h2><p>IBRA BAZAR is being built around a simple idea: good style should feel personal, easy to explore and yours to make. Start with the pieces that speak to you.</p><a class="lightbtn" href="#shop">Find your style ↗</a></div></div></section>
 <section class="newsletter"><div class="kicker">Stay in the loop</div><h2>A little note from us.</h2><p>New arrivals, style edits and updates from IBRA BAZAR.</p><form class="newsletterForm" id="newsletter"><input type="email" required placeholder="Your email address" aria-label="Email address"><button type="submit">JOIN US ↗</button></form><div class="notice">Prototype only — newsletter signup is not connected yet.</div></section>
 </main>
-<footer class="footer"><div class="footerInner"><div><a class="logo" href="#">IBRA <span>BAZAR</span></a><p>A curated destination for clothing, watches and the little details that make a look your own.</p></div><div><h4>Explore</h4><a href="#collections">Collections</a><a href="#shop">Shop all</a><a href="#story">Our edit</a></div><div><h4>Customer care</h4><a href="#shop">Contact — coming soon</a><a href="#shop">Shipping — coming soon</a><a href="#shop">Returns — coming soon</a></div></div><div class="copyright"><span>© 2026 IBRA BAZAR. ALL RIGHTS RESERVED.</span><span>CURATED STYLE · EVERYDAY CONFIDENCE</span></div></footer>
+<footer class="footer"><div class="footerInner"><div><a class="logo" href="#">IBRA <span>BAZAR</span></a><p>A curated destination for clothing, watches and the little details that make a look your own.</p></div><div><h4>Explore</h4><a href="#collections">Collections</a><a href="#shop">Shop all</a><a href="#story">Our edit</a></div><div><h4>Customer care</h4><a href="#shop">Contact — coming soon</a><a href="#shop">Shipping — coming soon</a><a href="#shop">Returns — coming soon</a></div></div><div style="max-width:1250px;margin:18px auto 0"><button class="filter" id="openAdmin" type="button">Store Manager · Demo</button></div><div class="copyright"><span>© 2026 IBRA BAZAR. ALL RIGHTS RESERVED.</span><span>CURATED STYLE · EVERYDAY CONFIDENCE</span></div></footer>
 <div class="overlay" id="cartOverlay"><aside class="drawer"><div class="drawerTop"><h2>Your shopping bag</h2><button class="close" id="closeCart">×</button></div><div id="cartItems"></div><div class="cartBottom" id="cartBottom"></div></aside></div>
 <div class="modal" id="quickModal"><div class="modalBox"><button class="modalClose" id="closeQuick">×</button><img id="quickImg" src="" alt="Selected item"><div class="modalText"><div class="kicker" id="quickCat"></div><h2 id="quickName"></h2><div class="price" id="quickPrice"></div><p id="quickDescription">A considered piece from the IBRA BAZAR sample catalogue.</p><div class="variantFields"><label>SELECT SIZE<select id="quickSize"></select></label><label>SELECT COLOUR<select id="quickColor"></select></label></div><p class="notice">Sample catalogue only. Actual variants and availability must be confirmed before launch.</p><button class="darkbtn" id="quickAdd">Add to bag <span>＋</span></button></div></div></div>
-<div class="toast" id="toast">Added to your bag</div>
+<div class="adminOverlay" id="adminOverlay" aria-hidden="true"><section class="adminPanel"><div class="adminTop"><div><div class="kicker">IBRA BAZAR · STUDIO</div><h2>Store Manager</h2><p>Demo product manager — changes save only in this browser.</p></div><button class="close" id="adminClose" aria-label="Close">×</button></div><div class="adminNotice">DEMO MODE · No secure login or shared database is connected.</div><div class="adminStats" id="adminStats"></div><form id="productForm" class="adminForm"><h3 id="formHeading">Add a product</h3><input type="hidden" id="editId"><label>PRODUCT NAME<input id="adminName" required maxlength="70" placeholder="e.g. Signature Overshirt"></label><div class="adminTwo"><label>CATEGORY<select id="adminCat"><option>Clothing</option><option>Watches</option><option>Footwear</option><option>Accessories</option></select></label><label>GENDER<select id="adminGender"><option>Men</option><option>Women</option><option>Kids</option><option>Unisex</option></select></label></div><div class="adminTwo"><label>PRICE (₹)<input id="adminPrice" type="number" min="1" max="1000000" required placeholder="1299"></label><label>TAG<input id="adminTag" maxlength="24" placeholder="New arrival"></label></div><label>IMAGE URL (HTTPS)<input id="adminImage" type="url" required placeholder="https://…"></label><div class="adminActions"><button class="darkbtn" type="submit" id="saveProduct">Save product ↗</button><button class="filter" type="button" id="cancelEdit">Clear</button></div><p class="notice" id="adminFeedback" aria-live="polite"></p></form><div class="adminListHead"><h3>Catalogue</h3><span id="adminCount"></span></div><div id="adminProducts" class="adminProducts"></div></section></div>
+<div class="toast" id="toast">Added to your bag</div><div class="toast" id="toast">Added to your bag</div>
 <script>
-const productsData=[
+const defaultProducts=[
 {id:1,name:'The Everyday Linen Shirt',cat:'Clothing',price:1290,tag:'New arrival',img:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80',gender:'Men'},
 {id:2,name:'Classic Minimal Watch',cat:'Watches',price:2490,tag:'Bestseller',img:'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=700&q=80',gender:'Men'},
 {id:3,name:'Soft Structure Jacket',cat:'Clothing',price:2890,tag:"Editor's pick",img:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80',gender:'Women'},
@@ -230,6 +252,10 @@ const productsData=[
 {id:7,name:'Modern Frame Sunglasses',cat:'Accessories',price:990,tag:'New arrival',img:'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80',gender:'Unisex'},
 {id:8,name:'The Weekend Carry Bag',cat:'Accessories',price:1790,tag:'Popular',img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80',gender:'Women'}
 ];
+let productsData=(()=>{try{const saved=JSON.parse(localStorage.getItem('ibraProducts')||'null');return Array.isArray(saved)&&saved.length?saved:defaultProducts.map(p=>({...p}))}catch{return defaultProducts.map(p=>({...p}))}})();
+function saveProducts(){try{localStorage.setItem('ibraProducts',JSON.stringify(productsData));return true}catch{return false}}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+
 let activeCat='All',activeGender='All',term='',bag=[],saved=new Set(),quickId=null;
 const $=id=>document.getElementById(id),money=n=>'₹'+n.toLocaleString('en-IN');
 let sizeFilter='All',colorFilter='All',maxPrice=5000;
@@ -243,7 +269,7 @@ $('colorFilter').onchange=e=>{colorFilter=e.target.value;render()};
 $('priceFilter').oninput=e=>{maxPrice=+e.target.value;$('priceValue').textContent=money(maxPrice);render()};
 $('clearFilters').onclick=()=>{sizeFilter='All';colorFilter='All';maxPrice=5000;$('sizeFilter').value='All';$('colorFilter').value='All';$('priceFilter').value='5000';$('priceValue').textContent=money(5000);render()};
 
-function render(){let list=productsData.filter(p=>(activeCat==='All'||p.cat===activeCat)&&(activeGender==='All'||p.gender===activeGender||p.gender==='Unisex')&&(p.name+' '+p.cat+' '+p.gender).toLowerCase().includes(term)&&(sizeFilter==='All'||variantOptions(p).sizes.includes(sizeFilter))&&(colorFilter==='All'||variantOptions(p).colors.includes(colorFilter))&&p.price<=maxPrice);let s=$('sort').value;if(s==='low')list.sort((a,b)=>a.price-b.price);if(s==='high')list.sort((a,b)=>b.price-a.price);$('resultMeta').textContent=list.length+' item(s) shown';$('products').innerHTML=list.length?list.map(p=>'<article class="product"><div class="productImage"><img src="'+p.img+'" alt="'+p.name+'" loading="lazy"><span class="productTag">'+p.tag+'</span><button class="wish '+(saved.has(p.id)?'saved':'')+'" data-wish="'+p.id+'" aria-label="Save item">'+(saved.has(p.id)?'♥':'♡')+'</button><button class="quick" data-quick="'+p.id+'">Quick view · '+money(p.price)+'</button></div><div class="productInfo"><small>'+p.gender+' · '+p.cat+'</small><h3>'+p.name+'</h3><div class="priceRow"><span class="price">'+money(p.price)+'</span><span class="stars">★★★★★</span></div></div></article>').join(''):'<div class="empty">No pieces found. Try a different search.</div>';document.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{let id=+b.dataset.wish;saved.has(id)?saved.delete(id):saved.add(id);render();toast(saved.has(id)?'Saved to your wishlist':'Removed from wishlist')});document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>openQuick(+b.dataset.quick))}
+function render(){let list=productsData.filter(p=>(activeCat==='All'||p.cat===activeCat)&&(activeGender==='All'||p.gender===activeGender||p.gender==='Unisex')&&(p.name+' '+p.cat+' '+p.gender).toLowerCase().includes(term)&&(sizeFilter==='All'||variantOptions(p).sizes.includes(sizeFilter))&&(colorFilter==='All'||variantOptions(p).colors.includes(colorFilter))&&p.price<=maxPrice);let s=$('sort').value;if(s==='low')list.sort((a,b)=>a.price-b.price);if(s==='high')list.sort((a,b)=>b.price-a.price);$('resultMeta').textContent=list.length+' item(s) shown';$('products').innerHTML=list.length?list.map(p=>'<article class="product"><div class="productImage"><img src="'+escapeHTML(p.img)+'" alt="'+escapeHTML(p.name)+'" loading="lazy"><span class="productTag">'+escapeHTML(p.tag)+'</span><button class="wish '+(saved.has(p.id)?'saved':'')+'" data-wish="'+p.id+'" aria-label="Save item">'+(saved.has(p.id)?'♥':'♡')+'</button><button class="quick" data-quick="'+p.id+'">Quick view · '+money(p.price)+'</button></div><div class="productInfo"><small>'+p.gender+' · '+p.cat+'</small><h3>'+p.name+'</h3><div class="priceRow"><span class="price">'+money(p.price)+'</span><span class="stars">★★★★★</span></div></div></article>').join(''):'<div class="empty">No pieces found. Try a different search.</div>';document.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{let id=+b.dataset.wish;saved.has(id)?saved.delete(id):saved.add(id);render();toast(saved.has(id)?'Saved to your wishlist':'Removed from wishlist')});document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>openQuick(+b.dataset.quick))}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));render()});
 document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.jump;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x.dataset.cat===activeCat));render()});
@@ -287,6 +313,33 @@ if(!reduceMotion&&window.matchMedia('(hover:hover) and (pointer:fine)').matches)
  });
 }
 
+
+/* Local-only catalogue manager demo; production requires authenticated server APIs. */
+function refreshAdmin(){
+ const total=productsData.reduce((n,p)=>n+Number(p.price||0),0);
+ $('adminStats').innerHTML='<div class="adminStat"><strong>'+productsData.length+'</strong><span>PRODUCTS</span></div><div class="adminStat"><strong>'+money(total)+'</strong><span>CATALOGUE VALUE</span></div><div class="adminStat"><strong>'+new Set(productsData.map(p=>p.cat)).size+'</strong><span>CATEGORIES</span></div>';
+ $('adminCount').textContent=productsData.length+' listed';
+ $('adminProducts').innerHTML=productsData.map(p=>'<div class="adminProduct"><img src="'+escapeHTML(p.img)+'" alt=""><div class="adminProductInfo"><strong>'+escapeHTML(p.name)+'</strong><small>'+escapeHTML(p.cat)+' · '+escapeHTML(p.gender)+' · '+money(Number(p.price))+'</small></div><div class="adminProductActions"><button class="filter" type="button" data-edit="'+p.id+'">Edit</button><button class="filter" type="button" data-delete="'+p.id+'">Delete</button></div></div>').join('');
+ $('adminProducts').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editProduct(+b.dataset.edit));
+ $('adminProducts').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const id=+b.dataset.delete;productsData=productsData.filter(p=>p.id!==id);saveProducts();render();refreshAdmin();$('adminFeedback').textContent='Product removed from this browser catalogue.'});
+}
+function resetProductForm(){ $('productForm').reset();$('editId').value='';$('formHeading').textContent='Add a product';$('saveProduct').textContent='Save product ↗'; }
+function editProduct(id){const p=productsData.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;$('adminName').value=p.name;$('adminCat').value=p.cat;$('adminGender').value=p.gender;$('adminPrice').value=p.price;$('adminTag').value=p.tag;$('adminImage').value=p.img;$('formHeading').textContent='Edit product';$('saveProduct').textContent='Update product ↗';$('productForm').scrollIntoView({behavior:'smooth',block:'start'});}
+$('openAdmin').onclick=()=>{$('adminOverlay').classList.add('open');$('adminOverlay').setAttribute('aria-hidden','false');refreshAdmin()};
+$('adminClose').onclick=()=>{$('adminOverlay').classList.remove('open');$('adminOverlay').setAttribute('aria-hidden','true')};
+$('adminOverlay').onclick=e=>{if(e.target===$('adminOverlay'))$('adminClose').click()};
+$('cancelEdit').onclick=resetProductForm;
+$('productForm').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('adminName').value.trim(),img=$('adminImage').value.trim(),price=Number($('adminPrice').value);
+ if(!name||!Number.isFinite(price)||price<1||price>1000000){$('adminFeedback').textContent='Enter a valid product name and price.';return}
+ try{const url=new URL(img);if(url.protocol!=='https:')throw new Error('https only')}catch{$('adminFeedback').textContent='Please enter a valid HTTPS image URL.';return}
+ const id=$('editId').value?Number($('editId').value):Math.max(0,...productsData.map(p=>Number(p.id)||0))+1;
+ const product={id,name,cat:$('adminCat').value,gender:$('adminGender').value,price,tag:$('adminTag').value.trim()||'New arrival',img};
+ const at=productsData.findIndex(p=>p.id===id);if(at>=0)productsData[at]=product;else productsData.unshift(product);
+ const persisted=saveProducts();render();refreshAdmin();resetProductForm();
+ $('adminFeedback').textContent=persisted?'Saved in this browser.':'Browser storage is unavailable; changes may not persist.';
+};
 render();updateBag();
 </script>
 </body></html>
