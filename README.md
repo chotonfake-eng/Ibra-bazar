@@ -4,8 +4,10 @@ A zero-budget, static fashion storefront prototype built with HTML, CSS and vani
 
 ## Brand and experience
 - Luxury Black & Gold visual system
-- Responsive desktop and mobile layouts\n- Keyboard skip link, accessible modal labels, focus trapping and focus restoration
+- Responsive desktop and mobile layouts
+- Keyboard skip link, accessible modal labels, focus trapping and focus restoration
 - Motion, 3D-inspired depth, scroll reveal and reduced-motion support
+- Optimized image loading: hero image priority, lazy-loaded collection imagery and asynchronous decoding
 - Collections: Clothing, Watches, Footwear and Accessories
 - Gender, category, size, colour, search, sort and price filters
 
@@ -31,7 +33,7 @@ A real store needs a trusted backend, secure authentication, payment-provider in
 Open `index.html` in a modern browser. No build step or paid API is required. Internet access is needed for the remote Google Fonts and Unsplash demo images.
 
 ## Automated checks
-Every push and pull request to `main` runs a lightweight Node.js validation workflow. It checks the inline JavaScript syntax, duplicate HTML IDs and required storefront assets. This is a code-quality check, not a full browser or payment-flow test.
+Every push and pull request to `main` runs a lightweight Node.js validation workflow. It checks the inline JavaScript syntax, duplicate HTML IDs, required storefront assets, accessible dialog hooks and image-loading performance hints. This is a code-quality check, not a full browser or payment-flow test.
 
 ## GitHub Pages
 A GitHub Actions workflow is included at `.github/workflows/pages.yml`. In the repository's **Settings → Pages**, select **GitHub Actions** as the build and deployment source if GitHub has not already enabled it. Pushes to `main` will then deploy the static site. Check the Actions tab and Pages settings to confirm the first deployment; adding the workflow does not itself prove the public site is live.
