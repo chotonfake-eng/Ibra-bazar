@@ -14,8 +14,8 @@ for (const path of ['favicon.svg', 'image-fallback.svg', '404.html', 'README.md'
   if (!existsSync(path)) throw new Error('Required project file missing: ' + path);
 }
 
-for (const id of ['products', 'search', 'cartBtn', 'wishlistBtn', 'quickModal', 'checkoutModal', 'adminOverlay']) {
+for (const id of ['products', 'search', 'cartBtn', 'wishlistBtn', 'quickModal', 'checkoutModal', 'adminOverlay', 'mainContent', 'skipLink']) {
   if (!ids.includes(id)) throw new Error('Required storefront element missing: #' + id);
 }
 
-console.log('IBRA BAZAR checks passed: JavaScript syntax, unique IDs, required UI and project assets.');
+if (!html.includes('aria-modal="true"') || !html.includes('Keyboard focus management for all modal')) throw new Error('Accessible dialog focus management is missing.');\n\nconsole.log('IBRA BAZAR checks passed: JavaScript syntax, unique IDs, accessible dialogs, required UI and project assets.');
