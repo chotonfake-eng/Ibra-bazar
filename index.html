@@ -279,7 +279,8 @@ function saveProducts(){try{localStorage.setItem('ibraProducts',JSON.stringify(p
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 
 function readLocal(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v===null?fallback:v}catch{return fallback}}
-const savedItems=readLocal('ibraWishlist',[]);\nlet activeCat='All',activeGender='All',term='',bag=readLocal('ibraBag',[]),saved=new Set(Array.isArray(savedItems)?savedItems:[]),quickId=null;
+const savedItems=readLocal('ibraWishlist',[]);
+let activeCat='All',activeGender='All',term='',bag=readLocal('ibraBag',[]),saved=new Set(Array.isArray(savedItems)?savedItems:[]),quickId=null;
 if(!Array.isArray(bag))bag=[];
 function persistShopState(){try{localStorage.setItem('ibraBag',JSON.stringify(bag));localStorage.setItem('ibraWishlist',JSON.stringify([...saved]))}catch{}}
 const $=id=>document.getElementById(id),money=n=>'₹'+n.toLocaleString('en-IN');
