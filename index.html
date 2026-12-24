@@ -305,7 +305,13 @@ function variantOptions(p){
 $('sizeFilter').onchange=e=>{sizeFilter=e.target.value;render()};
 $('colorFilter').onchange=e=>{colorFilter=e.target.value;render()};
 $('priceFilter').oninput=e=>{maxPrice=+e.target.value;$('priceValue').textContent=money(maxPrice);render()};
-$('clearFilters').onclick=()=>{sizeFilter='All';colorFilter='All';maxPrice=5000;$('sizeFilter').value='All';$('colorFilter').value='All';$('priceFilter').value='5000';$('priceValue').textContent=money(5000);render()};
+$('clearFilters').onclick=()=>{
+ activeCat='All';activeGender='All';term='';sizeFilter='All';colorFilter='All';maxPrice=5000;
+ $('search').value='';$('sort').value='featured';$('sizeFilter').value='All';$('colorFilter').value='All';$('priceFilter').value='5000';$('priceValue').textContent=money(5000);
+ document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',b.dataset.cat==='All'));
+ document.querySelectorAll('[data-gender]').forEach(b=>b.classList.toggle('active',b.dataset.gender==='All'));
+ render();toast('All filters cleared');
+};
 
 function render(){let list=productsData.filter(p=>(activeCat==='All'||p.cat===activeCat)&&(activeGender==='All'||p.gender===activeGender||p.gender==='Unisex')&&(p.name+' '+p.cat+' '+p.gender).toLowerCase().includes(term)&&(sizeFilter==='All'||variantOptions(p).sizes.includes(sizeFilter))&&(colorFilter==='All'||variantOptions(p).colors.includes(colorFilter))&&p.price<=maxPrice);let s=$('sort').value;if(s==='low')list.sort((a,b)=>a.price-b.price);if(s==='high')list.sort((a,b)=>b.price-a.price);$('resultMeta').textContent=list.length+' item(s) shown';$('products').innerHTML=list.length?list.map(p=>'<article class="product"><div class="productImage"><img src="'+escapeHTML(p.img)+'" alt="'+escapeHTML(p.name)+'" loading="lazy"><span class="productTag">'+escapeHTML(p.tag)+'</span><button class="wish '+(saved.has(p.id)?'saved':'')+'" data-wish="'+p.id+'" aria-label="'+(saved.has(p.id)?'Remove from wishlist':'Save to wishlist')+'">'+(saved.has(p.id)?'♥':'♡')+'</button><button class="quick" data-quick="'+p.id+'">View details · '+money(p.price)+'</button></div><div class="productInfo"><small>'+escapeHTML(p.gender)+' · '+escapeHTML(p.cat)+'</small><h3>'+escapeHTML(p.name)+'</h3><div class="priceRow"><span class="price">'+money(p.price)+'</span><span class="productTag">'+escapeHTML(p.tag)+'</span></div></div></article>').join(''):'<div class="empty">No pieces found. Try a different search.</div>';document.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{let id=+b.dataset.wish;saved.has(id)?saved.delete(id):saved.add(id);persistShopState();render();updateWishlist();toast(saved.has(id)?'Saved to your wishlist':'Removed from wishlist')});document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>openQuick(+b.dataset.quick))}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
@@ -409,6 +415,6 @@ document.addEventListener('error',event=>{
 $('toast').setAttribute('role','status');
 $('toast').setAttribute('aria-live','polite');
 render();updateBag();updateWishlist();
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){['cartOverlay','wishOverlay','quickModal','checkoutModal','adminOverlay'].forEach(id=>$(id).classList.remove('open'));$('adminOverlay').setAttribute('aria-hidden','true')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['cartOverlay','wishOverlay','quickModal','checkoutModal','adminOverlay'].forEach(id=>$(id).classList.remove('open'));$('adminOverlay').setAttribute('aria-hidden','true');$('mobileMenu').classList.remove('open')}});
 </script>
 </body></html>
