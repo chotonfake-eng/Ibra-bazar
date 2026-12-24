@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="IBRA BAZAR image unavailable placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080808"/>
+      <stop offset="1" stop-color="#211a0c"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#c8a45b" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#c8a45b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <circle cx="600" cy="450" r="360" fill="url(#glow)"/>
+  <circle cx="600" cy="450" r="210" fill="none" stroke="#b99752" stroke-opacity=".45" stroke-width="2"/>
+  <path d="M500 360h200l-25 250H525z" fill="none" stroke="#d2b36d" stroke-width="3"/>
+  <path d="M545 360c0-75 110-75 110 0" fill="none" stroke="#d2b36d" stroke-width="3"/>
+  <text x="600" y="690" fill="#d2b36d" font-family="Georgia,serif" font-size="42" text-anchor="middle" letter-spacing="8">IBRA BAZAR</text>
+  <text x="600" y="735" fill="#9b8a65" font-family="Arial,sans-serif" font-size="16" text-anchor="middle" letter-spacing="4">LUXURY IN EVERY DETAIL</text>
+</svg>
