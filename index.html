@@ -277,7 +277,10 @@ let productsData=(()=>{try{const saved=JSON.parse(localStorage.getItem('ibraProd
 function saveProducts(){try{localStorage.setItem('ibraProducts',JSON.stringify(productsData));return true}catch{return false}}
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 
-let activeCat='All',activeGender='All',term='',bag=[],saved=new Set(),quickId=null;
+function readLocal(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v===null?fallback:v}catch{return fallback}}
+let activeCat='All',activeGender='All',term='',bag=readLocal('ibraBag',[]),saved=new Set(readLocal('ibraWishlist',[])),quickId=null;
+if(!Array.isArray(bag))bag=[];
+function persistShopState(){try{localStorage.setItem('ibraBag',JSON.stringify(bag));localStorage.setItem('ibraWishlist',JSON.stringify([...saved]))}catch{}}
 const $=id=>document.getElementById(id),money=n=>'₹'+n.toLocaleString('en-IN');
 let sizeFilter='All',colorFilter='All',maxPrice=5000;
 function variantOptions(p){
@@ -290,7 +293,7 @@ $('colorFilter').onchange=e=>{colorFilter=e.target.value;render()};
 $('priceFilter').oninput=e=>{maxPrice=+e.target.value;$('priceValue').textContent=money(maxPrice);render()};
 $('clearFilters').onclick=()=>{sizeFilter='All';colorFilter='All';maxPrice=5000;$('sizeFilter').value='All';$('colorFilter').value='All';$('priceFilter').value='5000';$('priceValue').textContent=money(5000);render()};
 
-function render(){let list=productsData.filter(p=>(activeCat==='All'||p.cat===activeCat)&&(activeGender==='All'||p.gender===activeGender||p.gender==='Unisex')&&(p.name+' '+p.cat+' '+p.gender).toLowerCase().includes(term)&&(sizeFilter==='All'||variantOptions(p).sizes.includes(sizeFilter))&&(colorFilter==='All'||variantOptions(p).colors.includes(colorFilter))&&p.price<=maxPrice);let s=$('sort').value;if(s==='low')list.sort((a,b)=>a.price-b.price);if(s==='high')list.sort((a,b)=>b.price-a.price);$('resultMeta').textContent=list.length+' item(s) shown';$('products').innerHTML=list.length?list.map(p=>'<article class="product"><div class="productImage"><img src="'+escapeHTML(p.img)+'" alt="'+escapeHTML(p.name)+'" loading="lazy"><span class="productTag">'+escapeHTML(p.tag)+'</span><button class="wish '+(saved.has(p.id)?'saved':'')+'" data-wish="'+p.id+'" aria-label="Save item">'+(saved.has(p.id)?'♥':'♡')+'</button><button class="quick" data-quick="'+p.id+'">Quick view · '+money(p.price)+'</button></div><div class="productInfo"><small>'+p.gender+' · '+p.cat+'</small><h3>'+p.name+'</h3><div class="priceRow"><span class="price">'+money(p.price)+'</span><span class="stars">★★★★★</span></div></div></article>').join(''):'<div class="empty">No pieces found. Try a different search.</div>';document.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{let id=+b.dataset.wish;saved.has(id)?saved.delete(id):saved.add(id);render();toast(saved.has(id)?'Saved to your wishlist':'Removed from wishlist')});document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>openQuick(+b.dataset.quick))}
+function render(){let list=productsData.filter(p=>(activeCat==='All'||p.cat===activeCat)&&(activeGender==='All'||p.gender===activeGender||p.gender==='Unisex')&&(p.name+' '+p.cat+' '+p.gender).toLowerCase().includes(term)&&(sizeFilter==='All'||variantOptions(p).sizes.includes(sizeFilter))&&(colorFilter==='All'||variantOptions(p).colors.includes(colorFilter))&&p.price<=maxPrice);let s=$('sort').value;if(s==='low')list.sort((a,b)=>a.price-b.price);if(s==='high')list.sort((a,b)=>b.price-a.price);$('resultMeta').textContent=list.length+' item(s) shown';$('products').innerHTML=list.length?list.map(p=>'<article class="product"><div class="productImage"><img src="'+escapeHTML(p.img)+'" alt="'+escapeHTML(p.name)+'" loading="lazy"><span class="productTag">'+escapeHTML(p.tag)+'</span><button class="wish '+(saved.has(p.id)?'saved':'')+'" data-wish="'+p.id+'" aria-label="'+(saved.has(p.id)?'Remove from wishlist':'Save to wishlist')+'">'+(saved.has(p.id)?'♥':'♡')+'</button><button class="quick" data-quick="'+p.id+'">View details · '+money(p.price)+'</button></div><div class="productInfo"><small>'+escapeHTML(p.gender)+' · '+escapeHTML(p.cat)+'</small><h3>'+escapeHTML(p.name)+'</h3><div class="priceRow"><span class="price">'+money(p.price)+'</span><span class="productTag">'+escapeHTML(p.tag)+'</span></div></div></article>').join(''):'<div class="empty">No pieces found. Try a different search.</div>';document.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{let id=+b.dataset.wish;saved.has(id)?saved.delete(id):saved.add(id);persistShopState();render();updateWishlist();toast(saved.has(id)?'Saved to your wishlist':'Removed from wishlist')});document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>openQuick(+b.dataset.quick))}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));render()});
 document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.jump;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x.dataset.cat===activeCat));render()});
@@ -299,21 +302,30 @@ $('search').oninput=e=>{term=e.target.value.toLowerCase().trim();render()};$('so
 function openQuick(id){let p=productsData.find(x=>x.id===id),v=variantOptions(p);quickId=id;$('quickImg').src=p.img;$('quickImg').alt=p.name;$('quickCat').textContent=p.cat;$('quickName').textContent=p.name;$('quickPrice').textContent=money(p.price);$('quickSize').innerHTML=v.sizes.map(x=>'<option>'+x+'</option>').join('');$('quickColor').innerHTML=v.colors.map(x=>'<option>'+x+'</option>').join('');$('quickDescription').textContent=p.name+' — a '+p.cat.toLowerCase()+' selection from our curated sample edit.';$('quickModal').classList.add('open')}
 $('closeQuick').onclick=()=>$('quickModal').classList.remove('open');$('quickModal').onclick=e=>{if(e.target===$('quickModal'))$('quickModal').classList.remove('open')};
 $('quickAdd').onclick=()=>{addToBag(quickId,$('quickSize').value,$('quickColor').value);$('quickModal').classList.remove('open')};
-function addToBag(id,size='One size',color='Black'){let found=bag.find(x=>x.id===id&&x.size===size&&x.color===color);found?found.qty++:bag.push({id,qty:1,size,color});updateBag();toast('Added to your bag') }
+function addToBag(id,size='One size',color='Black'){let found=bag.find(x=>x.id===id&&x.size===size&&x.color===color);if(found)found.qty=Math.min(99,found.qty+1);else bag.push({id,qty:1,size,color});updateBag();toast('Added to your bag') }
 function updateBag(){
+ bag=bag.filter(x=>productsData.some(p=>p.id===x.id));persistShopState();
  $('cartCount').textContent=bag.reduce((n,x)=>n+x.qty,0);
  let wrap=$('cartItems');
- bag=bag.filter(x=>productsData.some(p=>p.id===x.id));
  if(!bag.length){wrap.innerHTML='<div class="empty">Your bag is waiting for something lovely.</div>';$('cartBottom').innerHTML='';return}
  wrap.innerHTML=bag.map((x,i)=>{let p=productsData.find(y=>y.id===x.id);return '<div class="cartItem"><img src="'+escapeHTML(p.img)+'" alt=""><div class="cartLineInfo"><h4>'+escapeHTML(p.name)+'</h4><p>'+money(p.price)+' · '+escapeHTML(x.size)+' · '+escapeHTML(x.color)+'</p><div class="qtyControl"><button type="button" data-qty="'+i+'" data-delta="-1" aria-label="Decrease quantity">−</button><span>Qty '+x.qty+'</span><button type="button" data-qty="'+i+'" data-delta="1" aria-label="Increase quantity">＋</button><button class="filter" type="button" data-remove-line="'+i+'">Remove</button></div></div></div>'}).join('');
  let total=bag.reduce((n,x)=>n+productsData.find(p=>p.id===x.id).price*x.qty,0);
- $('cartBottom').innerHTML='<div class="priceRow"><b>Subtotal</b><b>'+money(total)+'</b></div><p class="notice">Checkout is not connected in this prototype.</p><button class="darkbtn" style="width:100%;justify-content:space-between" id="checkout">Continue <span>↗</span></button>';
- $('cartBottom').querySelector('#checkout').onclick=()=>toast('Online checkout will be added before launch');
+ $('cartBottom').innerHTML='<div class="priceRow"><b>Subtotal</b><b>'+money(total)+'</b></div><p class="notice">Demo checkout only — no online order or payment.</p><button class="darkbtn" style="width:100%;justify-content:space-between" id="checkout">Review order <span>↗</span></button>';
+ $('cartBottom').querySelector('#checkout').onclick=openCheckoutPreview;
  wrap.querySelectorAll('[data-qty]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.qty),delta=Number(b.dataset.delta);if(!bag[i])return;bag[i].qty=Math.max(1,Math.min(99,bag[i].qty+delta));updateBag()});
  wrap.querySelectorAll('[data-remove-line]').forEach(b=>b.onclick=()=>{bag.splice(Number(b.dataset.removeLine),1);updateBag();toast('Item removed')});
 }
 $('cartBtn').onclick=()=>$('cartOverlay').classList.add('open');$('closeCart').onclick=()=>$('cartOverlay').classList.remove('open');$('cartOverlay').onclick=e=>{if(e.target===$('cartOverlay'))$('cartOverlay').classList.remove('open')};
-$('wishlistBtn').onclick=()=>{activeCat='All';term='';$('search').value='';render();$('shop').scrollIntoView({behavior:'smooth'});toast(saved.size?saved.size+' saved item(s) — tap ♥ to view':'Your wishlist is empty')};
+function updateWishlist(){const list=productsData.filter(p=>saved.has(p.id));$('wishItems').innerHTML=list.length?list.map(p=>'<div class="wishItem"><img src="'+escapeHTML(p.img)+'" alt="'+escapeHTML(p.name)+'"><div><h4>'+escapeHTML(p.name)+'</h4><p>'+money(p.price)+'</p><button class="filter" type="button" data-wish-quick="'+p.id+'">View</button><button class="filter" type="button" data-wish-remove="'+p.id+'">Remove</button></div></div>').join(''):'<div class="wishEmpty">Your wishlist is waiting for a favourite piece.</div>';
+ $('wishItems').querySelectorAll('[data-wish-quick]').forEach(b=>b.onclick=()=>{$('wishOverlay').classList.remove('open');openQuick(Number(b.dataset.wishQuick))});
+ $('wishItems').querySelectorAll('[data-wish-remove]').forEach(b=>b.onclick=()=>{saved.delete(Number(b.dataset.wishRemove));persistShopState();render();updateWishlist()})}
+$('wishlistBtn').onclick=()=>{$('wishOverlay').classList.add('open');updateWishlist()};
+$('closeWish').onclick=()=>$('wishOverlay').classList.remove('open');
+$('wishOverlay').onclick=e=>{if(e.target===$('wishOverlay'))$('wishOverlay').classList.remove('open')};
+function openCheckoutPreview(){const rows=bag.map(x=>{const p=productsData.find(y=>y.id===x.id);return p?'<div class="checkoutLine"><span>'+escapeHTML(p.name)+' · '+escapeHTML(x.size)+' · '+escapeHTML(x.color)+' × '+x.qty+'</span><strong>'+money(p.price*x.qty)+'</strong></div>':''}).join('');const total=bag.reduce((n,x)=>{const p=productsData.find(y=>y.id===x.id);return n+(p?p.price*x.qty:0)},0);$('checkoutSummary').innerHTML=rows+'<div class="checkoutTotal"><span>Demo subtotal</span><strong>'+money(total)+'</strong></div>';$('checkoutModal').classList.add('open')}
+$('closeCheckout').onclick=()=>$('checkoutModal').classList.remove('open');
+$('finishDemo').onclick=()=>$('checkoutModal').classList.remove('open');
+$('checkoutModal').onclick=e=>{if(e.target===$('checkoutModal'))$('checkoutModal').classList.remove('open')};
 $('menuBtn').onclick=()=>$('mobileMenu').classList.toggle('open');$('mobileMenu').querySelectorAll('a').forEach(a=>a.onclick=()=>$('mobileMenu').classList.remove('open'));
 $('newsletter').onsubmit=e=>{e.preventDefault();toast('Thanks! Signup will be enabled at launch.');e.target.reset()};
 
@@ -372,6 +384,7 @@ $('productForm').onsubmit=e=>{
  const persisted=saveProducts();render();refreshAdmin();resetProductForm();
  $('adminFeedback').textContent=persisted?'Saved in this browser.':'Browser storage is unavailable; changes may not persist.';
 };
-render();updateBag();
+render();updateBag();updateWishlist();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['cartOverlay','wishOverlay','quickModal','checkoutModal','adminOverlay'].forEach(id=>$(id).classList.remove('open'));$('adminOverlay').setAttribute('aria-hidden','true')}});
 </script>
 </body></html>
