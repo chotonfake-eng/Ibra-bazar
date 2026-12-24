@@ -20,4 +20,6 @@ for (const id of ['products', 'search', 'cartBtn', 'wishlistBtn', 'quickModal', 
 
 if (!html.includes('aria-modal="true"') || !html.includes('Keyboard focus management for all modal')) throw new Error('Accessible dialog focus management is missing.');
 
+if (!html.includes('https://images.unsplash.com') || !html.includes('fetchpriority="high"') || !html.includes('loading="lazy"') || !html.includes('decoding="async"')) throw new Error('Image loading performance hints are missing.');
+
 console.log('IBRA BAZAR checks passed: JavaScript syntax, unique IDs, accessible dialogs, required UI and project assets.');
