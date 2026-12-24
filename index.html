@@ -272,12 +272,20 @@ body{background:#090909;color:#f4f0e6}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e0bd70;outline-offset:3px}
 @media(max-width:600px){.heroGrid{background:linear-gradient(145deg,#1a1711,#090909)}.heroCopy{color:#f4f0e6}}
 
+
+/* Keyboard access and responsive touch targets */
+.skipLink{position:fixed;z-index:200;left:14px;top:12px;padding:12px 16px;background:#d6b56e;color:#090909;font-size:12px;font-weight:700;transform:translateY(-160%);transition:transform .2s}
+.skipLink:focus{transform:translateY(0)}
+.modalBox[role="dialog"],.adminPanel[role="dialog"]{outline:none}
+.drawer button,.modal button,.adminPanel button{touch-action:manipulation}
+@media(max-width:600px){.skipLink{left:8px;top:8px}.modal{padding:10px}.modalBox{max-height:calc(100vh - 20px);overflow:auto}.adminPanel{max-height:100vh;overflow:auto}}
 </style>
 </head>
 <body>
+<a class="skipLink" href="#mainContent">Skip to content</a>
 <div class="announcement">A little more style, a little more you &nbsp; · &nbsp; Welcome to IBRA BAZAR</div>
 <header class="header"><div class="nav"><a class="logo" href="#">IBRA <span>BAZAR</span></a><nav class="links"><a href="#collections">Collections</a><a href="#shop">Shop all</a><a href="#story">Our edit</a></nav><div class="actions"><button class="iconbtn" id="searchFocus" aria-label="Search">⌕</button><button class="iconbtn" id="wishlistBtn" aria-label="Wishlist">♡</button><button class="iconbtn" id="cartBtn" aria-label="Shopping bag">♧<span class="count" id="cartCount">0</span></button><button class="iconbtn menuBtn" id="menuBtn" aria-label="Menu">☰</button></div></div><nav class="mobileMenu" id="mobileMenu"><a href="#collections">Collections</a><a href="#shop">Shop all</a><a href="#story">Our edit</a></nav></header>
-<main>
+<main id="mainContent">
 <section class="hero"><div class="heroGrid"><div class="heroCopy"><div class="kicker">The IBRA BAZAR edit · 001</div><h1>Wear your<br><i>own story.</i></h1><p>Thoughtful clothing. Distinctive watches. Everyday pieces with a little extra character. Discover a style that feels like you.</p><a class="darkbtn" href="#shop">Explore the collection <span>↗</span></a></div><div class="heroImage"><img src="https://images.unsplash.com/photo-1539101915861-9b7d4f1f7b3f?auto=format&fit=crop&w=1200&q=85" alt="Contemporary fashion editorial"><div class="heroStamp"><strong>Style, curated.</strong><small>Find your everyday signature</small></div></div></div></section>
 <div class="ticker"><span>Clothing with character</span><span>Watches that speak</span><span>Made for your everyday</span></div>
 <section class="section signature" aria-label="IBRA BAZAR signature values" style="padding-top:5px;padding-bottom:55px">
@@ -300,8 +308,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <div class="overlay" id="cartOverlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle"><div class="drawerTop"><h2 id="cartTitle">Your shopping bag</h2><button class="close" id="closeCart" aria-label="Close bag">×</button></div><div id="cartItems"></div><div class="cartBottom" id="cartBottom"></div></aside></div>
 <div class="overlay" id="wishOverlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="wishTitle"><div class="drawerTop"><h2 id="wishTitle">Your wishlist</h2><button class="close" id="closeWish" aria-label="Close wishlist">×</button></div><div id="wishItems"></div></aside></div>
 <div class="modal" id="checkoutModal"><section class="modalBox checkoutBox" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><button class="modalClose" id="closeCheckout" aria-label="Close order review">×</button><div class="modalText checkoutText"><div class="kicker">IBRA BAZAR · ORDER PREVIEW</div><h2 id="checkoutTitle">Review your selection.</h2><div id="checkoutSummary"></div><p class="notice">Demo only: no order is submitted, no payment is collected and no customer details are stored.</p><button class="darkbtn" id="finishDemo">Got it ✓</button></div></section></div>
-<div class="modal" id="quickModal"><div class="modalBox"><button class="modalClose" id="closeQuick">×</button><img id="quickImg" src="" alt="Selected item"><div class="modalText"><div class="kicker" id="quickCat"></div><h2 id="quickName"></h2><div class="price" id="quickPrice"></div><p id="quickDescription">A considered piece from the IBRA BAZAR sample catalogue.</p><div class="variantFields"><label>SELECT SIZE<select id="quickSize"></select></label><label>SELECT COLOUR<select id="quickColor"></select></label></div><p class="notice">Sample catalogue only. Actual variants and availability must be confirmed before launch.</p><button class="darkbtn" id="quickAdd">Add to bag <span>＋</span></button></div></div></div>
-<div class="adminOverlay" id="adminOverlay" aria-hidden="true"><section class="adminPanel"><div class="adminTop"><div><div class="kicker">IBRA BAZAR · STUDIO</div><h2>Store Manager</h2><p>Demo product manager — changes save only in this browser.</p></div><button class="close" id="adminClose" aria-label="Close">×</button></div><div class="adminNotice">DEMO MODE · No secure login or shared database is connected.</div><div class="adminStats" id="adminStats"></div><form id="productForm" class="adminForm"><h3 id="formHeading">Add a product</h3><input type="hidden" id="editId"><label>PRODUCT NAME<input id="adminName" required maxlength="70" placeholder="e.g. Signature Overshirt"></label><div class="adminTwo"><label>CATEGORY<select id="adminCat"><option>Clothing</option><option>Watches</option><option>Footwear</option><option>Accessories</option></select></label><label>GENDER<select id="adminGender"><option>Men</option><option>Women</option><option>Kids</option><option>Unisex</option></select></label></div><div class="adminTwo"><label>PRICE (₹)<input id="adminPrice" type="number" min="1" max="1000000" required placeholder="1299"></label><label>TAG<input id="adminTag" maxlength="24" placeholder="New arrival"></label></div><label>IMAGE URL (HTTPS)<input id="adminImage" type="url" required placeholder="https://…"></label><div class="adminActions"><button class="darkbtn" type="submit" id="saveProduct">Save product ↗</button><button class="filter" type="button" id="cancelEdit">Clear</button></div><p class="notice" id="adminFeedback" aria-live="polite"></p></form><div class="adminListHead"><h3>Catalogue</h3><span id="adminCount"></span></div><div id="adminProducts" class="adminProducts"></div></section></div>
+<div class="modal" id="quickModal"><div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="quickName"><button class="modalClose" id="closeQuick" aria-label="Close product details">×</button><img id="quickImg" src="" alt="Selected item"><div class="modalText"><div class="kicker" id="quickCat"></div><h2 id="quickName"></h2><div class="price" id="quickPrice"></div><p id="quickDescription">A considered piece from the IBRA BAZAR sample catalogue.</p><div class="variantFields"><label>SELECT SIZE<select id="quickSize"></select></label><label>SELECT COLOUR<select id="quickColor"></select></label></div><p class="notice">Sample catalogue only. Actual variants and availability must be confirmed before launch.</p><button class="darkbtn" id="quickAdd">Add to bag <span>＋</span></button></div></div></div>
+<div class="adminOverlay" id="adminOverlay" aria-hidden="true"><section class="adminPanel" role="dialog" aria-modal="true" aria-labelledby="adminTitle"><div class="adminTop"><div><div class="kicker">IBRA BAZAR · STUDIO</div><h2 id="adminTitle">Store Manager</h2><p>Demo product manager — changes save only in this browser.</p></div><button class="close" id="adminClose" aria-label="Close">×</button></div><div class="adminNotice">DEMO MODE · No secure login or shared database is connected.</div><div class="adminStats" id="adminStats"></div><form id="productForm" class="adminForm"><h3 id="formHeading">Add a product</h3><input type="hidden" id="editId"><label>PRODUCT NAME<input id="adminName" required maxlength="70" placeholder="e.g. Signature Overshirt"></label><div class="adminTwo"><label>CATEGORY<select id="adminCat"><option>Clothing</option><option>Watches</option><option>Footwear</option><option>Accessories</option></select></label><label>GENDER<select id="adminGender"><option>Men</option><option>Women</option><option>Kids</option><option>Unisex</option></select></label></div><div class="adminTwo"><label>PRICE (₹)<input id="adminPrice" type="number" min="1" max="1000000" required placeholder="1299"></label><label>TAG<input id="adminTag" maxlength="24" placeholder="New arrival"></label></div><label>IMAGE URL (HTTPS)<input id="adminImage" type="url" required placeholder="https://…"></label><div class="adminActions"><button class="darkbtn" type="submit" id="saveProduct">Save product ↗</button><button class="filter" type="button" id="cancelEdit">Clear</button></div><p class="notice" id="adminFeedback" aria-live="polite"></p></form><div class="adminListHead"><h3>Catalogue</h3><span id="adminCount"></span></div><div id="adminProducts" class="adminProducts"></div></section></div>
 <div class="toast" id="toast">Added to your bag</div>
 <script>
 const defaultProducts=[
@@ -425,7 +433,33 @@ function refreshAdmin(){
  $('adminCount').textContent=productsData.length+' listed';
  $('adminProducts').innerHTML=productsData.map(p=>'<div class="adminProduct"><img src="'+escapeHTML(p.img)+'" alt=""><div class="adminProductInfo"><strong>'+escapeHTML(p.name)+'</strong><small>'+escapeHTML(p.cat)+' · '+escapeHTML(p.gender)+' · '+money(Number(p.price))+'</small></div><div class="adminProductActions"><button class="filter" type="button" data-edit="'+p.id+'">Edit</button><button class="filter" type="button" data-delete="'+p.id+'">Delete</button></div></div>').join('');
  $('adminProducts').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editProduct(+b.dataset.edit));
- $('adminProducts').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const id=+b.dataset.delete;productsData=productsData.filter(p=>p.id!==id);bag=bag.filter(x=>x.id!==id);saved.delete(id);saveProducts();persistShopState();render();updateBag();updateWishlist();refreshAdmin();$('adminFeedback').textContent='Product removed from this browser catalogue.'});
+ $('adminProducts').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const id=+b.dataset.delete;productsData=productsData.filter(p=>p.id!==id);bag=bag.filter(x=>x.id!==id);saved.delete(id);saveProducts();persistShopState();render();updateBag();updateWishlist();
+
+/* Keyboard focus management for all modal and drawer experiences. */
+const dialogObserver=new MutationObserver(()=>{
+ const dialog=document.querySelector('.overlay.open [role="dialog"][aria-modal="true"],.modal.open [role="dialog"][aria-modal="true"],.adminOverlay.open [role="dialog"][aria-modal="true"]');
+ if(dialog&&dialog!==activeDialog){
+  if(!activeDialog)focusReturn=document.activeElement;
+  activeDialog=dialog;
+  const first=dialog.querySelector('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])');
+  if(first)first.focus();else{dialog.setAttribute('tabindex','-1');dialog.focus()}
+ }else if(!dialog&&activeDialog){
+  activeDialog=null;
+  if(focusReturn&&typeof focusReturn.focus==='function')focusReturn.focus();
+  focusReturn=null;
+ }
+});
+let activeDialog=null,focusReturn=null;
+dialogObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Tab'||!activeDialog)return;
+ const focusable=[...activeDialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
+ if(!focusable.length){event.preventDefault();activeDialog.focus();return}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+ else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+});
+refreshAdmin();$('adminFeedback').textContent='Product removed from this browser catalogue.'});
 }
 function resetProductForm(){ $('productForm').reset();$('editId').value='';$('formHeading').textContent='Add a product';$('saveProduct').textContent='Save product ↗'; }
 function editProduct(id){const p=productsData.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;$('adminName').value=p.name;$('adminCat').value=p.cat;$('adminGender').value=p.gender;$('adminPrice').value=p.price;$('adminTag').value=p.tag;$('adminImage').value=p.img;$('formHeading').textContent='Edit product';$('saveProduct').textContent='Update product ↗';$('productForm').scrollIntoView({behavior:'smooth',block:'start'});}
