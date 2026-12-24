@@ -40,7 +40,7 @@ A GitHub Actions workflow is included at `.github/workflows/pages.yml`. In the r
 
 ## Main files
 - `index.html` — complete storefront and demo interactions
-- `404.html` — branded not-found page
+- `privacy.html` — plain-language demo privacy notice\n- `terms.html` — demo storefront terms and limitations\n- `404.html` — branded not-found page
 - `favicon.svg` — brand mark
 - `robots.txt` — crawler rules and sitemap location
 - `sitemap.xml` — homepage sitemap for search engines
