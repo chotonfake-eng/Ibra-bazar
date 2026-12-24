@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909">
 <title>IBRA BAZAR — The Art of Personal Style</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <meta name="description" content="Discover clothing, watches, footwear and accessories at IBRA BAZAR."><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:title" content="IBRA BAZAR — The Art of Personal Style"><meta property="og:description" content="A considered edit of clothing, watches, footwear and accessories."><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -278,7 +279,7 @@ function saveProducts(){try{localStorage.setItem('ibraProducts',JSON.stringify(p
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 
 function readLocal(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v===null?fallback:v}catch{return fallback}}
-let activeCat='All',activeGender='All',term='',bag=readLocal('ibraBag',[]),saved=new Set(readLocal('ibraWishlist',[])),quickId=null;
+const savedItems=readLocal('ibraWishlist',[]);\nlet activeCat='All',activeGender='All',term='',bag=readLocal('ibraBag',[]),saved=new Set(Array.isArray(savedItems)?savedItems:[]),quickId=null;
 if(!Array.isArray(bag))bag=[];
 function persistShopState(){try{localStorage.setItem('ibraBag',JSON.stringify(bag));localStorage.setItem('ibraWishlist',JSON.stringify([...saved]))}catch{}}
 const $=id=>document.getElementById(id),money=n=>'₹'+n.toLocaleString('en-IN');
@@ -365,7 +366,7 @@ function refreshAdmin(){
  $('adminCount').textContent=productsData.length+' listed';
  $('adminProducts').innerHTML=productsData.map(p=>'<div class="adminProduct"><img src="'+escapeHTML(p.img)+'" alt=""><div class="adminProductInfo"><strong>'+escapeHTML(p.name)+'</strong><small>'+escapeHTML(p.cat)+' · '+escapeHTML(p.gender)+' · '+money(Number(p.price))+'</small></div><div class="adminProductActions"><button class="filter" type="button" data-edit="'+p.id+'">Edit</button><button class="filter" type="button" data-delete="'+p.id+'">Delete</button></div></div>').join('');
  $('adminProducts').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editProduct(+b.dataset.edit));
- $('adminProducts').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const id=+b.dataset.delete;productsData=productsData.filter(p=>p.id!==id);bag=bag.filter(x=>x.id!==id);saved.delete(id);saveProducts();render();updateBag();refreshAdmin();$('adminFeedback').textContent='Product removed from this browser catalogue.'});
+ $('adminProducts').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const id=+b.dataset.delete;productsData=productsData.filter(p=>p.id!==id);bag=bag.filter(x=>x.id!==id);saved.delete(id);saveProducts();persistShopState();render();updateBag();updateWishlist();refreshAdmin();$('adminFeedback').textContent='Product removed from this browser catalogue.'});
 }
 function resetProductForm(){ $('productForm').reset();$('editId').value='';$('formHeading').textContent='Add a product';$('saveProduct').textContent='Save product ↗'; }
 function editProduct(id){const p=productsData.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;$('adminName').value=p.name;$('adminCat').value=p.cat;$('adminGender').value=p.gender;$('adminPrice').value=p.price;$('adminTag').value=p.tag;$('adminImage').value=p.img;$('formHeading').textContent='Edit product';$('saveProduct').textContent='Update product ↗';$('productForm').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -381,7 +382,7 @@ $('productForm').onsubmit=e=>{
  const id=$('editId').value?Number($('editId').value):Math.max(0,...productsData.map(p=>Number(p.id)||0))+1;
  const product={id,name,cat:$('adminCat').value,gender:$('adminGender').value,price,tag:$('adminTag').value.trim()||'New arrival',img};
  const at=productsData.findIndex(p=>p.id===id);if(at>=0)productsData[at]=product;else productsData.unshift(product);
- const persisted=saveProducts();render();refreshAdmin();resetProductForm();
+ const persisted=saveProducts();render();updateBag();updateWishlist();refreshAdmin();resetProductForm();
  $('adminFeedback').textContent=persisted?'Saved in this browser.':'Browser storage is unavailable; changes may not persist.';
 };
 render();updateBag();updateWishlist();
