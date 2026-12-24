@@ -40,7 +40,9 @@ A GitHub Actions workflow is included at `.github/workflows/pages.yml`. In the r
 - `index.html` — complete storefront and demo interactions
 - `404.html` — branded not-found page
 - `favicon.svg` — brand mark
-- `robots.txt` — crawler rules
+- `robots.txt` — crawler rules and sitemap location
+- `sitemap.xml` — homepage sitemap for search engines
+- `.nojekyll` — serve static assets without Jekyll processing
 - `.github/workflows/pages.yml` — static GitHub Pages deployment
 - `.github/workflows/quality.yml` — automatic code and storefront checks
 - `scripts/validate.mjs` — checks JavaScript syntax, duplicate IDs and required assets
