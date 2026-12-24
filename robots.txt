@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://chotonfake-eng.github.io/Ibra-bazar/sitemap.xml
