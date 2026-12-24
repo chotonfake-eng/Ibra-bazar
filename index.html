@@ -274,14 +274,26 @@ const defaultProducts=[
 {id:7,name:'Modern Frame Sunglasses',cat:'Accessories',price:990,tag:'New arrival',img:'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80',gender:'Unisex'},
 {id:8,name:'The Weekend Carry Bag',cat:'Accessories',price:1790,tag:'Popular',img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80',gender:'Women'}
 ];
-let productsData=(()=>{try{const saved=JSON.parse(localStorage.getItem('ibraProducts')||'null');return Array.isArray(saved)&&saved.length?saved:defaultProducts.map(p=>({...p}))}catch{return defaultProducts.map(p=>({...p}))}})();
-function saveProducts(){try{localStorage.setItem('ibraProducts',JSON.stringify(productsData));return true}catch{return false}}
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function safeImageURL(value){try{const url=new URL(String(value));return url.protocol==='https:'?url.href:'./image-fallback.svg'}catch{return './image-fallback.svg'}}
+function cleanProduct(p){
+ if(!p||typeof p!=='object')return null;
+ const id=Number(p.id),price=Number(p.price),cat=String(p.cat||''),gender=String(p.gender||'');
+ if(!Number.isSafeInteger(id)||id<1||!Number.isFinite(price)||price<1||price>1000000)return null;
+ if(!['Clothing','Watches','Footwear','Accessories'].includes(cat)||!['Men','Women','Kids','Unisex'].includes(gender))return null;
+ const name=String(p.name||'').trim().slice(0,70);if(!name)return null;
+ return {id,name,cat,gender,price,tag:String(p.tag||'New arrival').trim().slice(0,24)||'New arrival',img:safeImageURL(p.img)};
+}
+const storedProducts=(()=>{try{return JSON.parse(localStorage.getItem('ibraProducts')||'null')}catch{return null}})();
+let productsData=Array.isArray(storedProducts)?storedProducts.map(cleanProduct).filter(Boolean):defaultProducts.map(p=>({...p}));
+if(new Set(productsData.map(p=>p.id)).size!==productsData.length)productsData=defaultProducts.map(p=>({...p}));
+function saveProducts(){try{localStorage.setItem('ibraProducts',JSON.stringify(productsData));return true}catch{return false}}
 
 function readLocal(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v===null?fallback:v}catch{return fallback}}
 const savedItems=readLocal('ibraWishlist',[]);
-let activeCat='All',activeGender='All',term='',bag=readLocal('ibraBag',[]),saved=new Set(Array.isArray(savedItems)?savedItems:[]),quickId=null;
+let activeCat='All',activeGender='All',term='',bag=readLocal('ibraBag',[]),saved=new Set(Array.isArray(savedItems)?savedItems.map(Number).filter(id=>productsData.some(p=>p.id===id)):[]),quickId=null;
 if(!Array.isArray(bag))bag=[];
+bag=bag.map(x=>({id:Number(x?.id),size:String(x?.size||'One size').slice(0,20),color:String(x?.color||'Black').slice(0,20),qty:Math.max(1,Math.min(99,Math.floor(Number(x?.qty)||1)))})).filter(x=>productsData.some(p=>p.id===x.id));
 function persistShopState(){try{localStorage.setItem('ibraBag',JSON.stringify(bag));localStorage.setItem('ibraWishlist',JSON.stringify([...saved]))}catch{}}
 const $=id=>document.getElementById(id),money=n=>'₹'+n.toLocaleString('en-IN');
 let sizeFilter='All',colorFilter='All',maxPrice=5000;
