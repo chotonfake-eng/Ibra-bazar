@@ -4,7 +4,7 @@ A zero-budget, static fashion storefront prototype built with HTML, CSS and vani
 
 ## Brand and experience
 - Luxury Black & Gold visual system
-- Responsive desktop and mobile layouts
+- Responsive desktop and mobile layouts\n- Keyboard skip link, accessible modal labels, focus trapping and focus restoration
 - Motion, 3D-inspired depth, scroll reveal and reduced-motion support
 - Collections: Clothing, Watches, Footwear and Accessories
 - Gender, category, size, colour, search, sort and price filters
