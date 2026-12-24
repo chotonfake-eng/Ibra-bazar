@@ -18,4 +18,6 @@ for (const id of ['products', 'search', 'cartBtn', 'wishlistBtn', 'quickModal', 
   if (!ids.includes(id)) throw new Error('Required storefront element missing: #' + id);
 }
 
-if (!html.includes('aria-modal="true"') || !html.includes('Keyboard focus management for all modal')) throw new Error('Accessible dialog focus management is missing.');\n\nconsole.log('IBRA BAZAR checks passed: JavaScript syntax, unique IDs, accessible dialogs, required UI and project assets.');
+if (!html.includes('aria-modal="true"') || !html.includes('Keyboard focus management for all modal')) throw new Error('Accessible dialog focus management is missing.');
+
+console.log('IBRA BAZAR checks passed: JavaScript syntax, unique IDs, accessible dialogs, required UI and project assets.');
