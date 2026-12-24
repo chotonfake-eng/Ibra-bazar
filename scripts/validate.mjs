@@ -10,7 +10,7 @@ const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
 if (!scripts.length) throw new Error('No inline JavaScript found.');
 for (const [index, match] of scripts.entries()) new vm.Script(match[1], { filename: 'index.html:inline-script-' + (index + 1) });
 
-for (const path of ['favicon.svg', 'image-fallback.svg', '404.html', 'README.md']) {
+for (const path of ['favicon.svg', 'image-fallback.svg', '404.html', 'README.md', 'sitemap.xml', '.nojekyll']) {
   if (!existsSync(path)) throw new Error('Required project file missing: ' + path);
 }
 
