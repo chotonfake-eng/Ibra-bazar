@@ -1,0 +1,21 @@
+import { readFileSync, existsSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync('index.html', 'utf8');
+const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
+
+const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)];
+if (!scripts.length) throw new Error('No inline JavaScript found.');
+for (const [index, match] of scripts.entries()) new vm.Script(match[1], { filename: 'index.html:inline-script-' + (index + 1) });
+
+for (const path of ['favicon.svg', 'image-fallback.svg', '404.html', 'README.md']) {
+  if (!existsSync(path)) throw new Error('Required project file missing: ' + path);
+}
+
+for (const id of ['products', 'search', 'cartBtn', 'wishlistBtn', 'quickModal', 'checkoutModal', 'adminOverlay']) {
+  if (!ids.includes(id)) throw new Error('Required storefront element missing: #' + id);
+}
+
+console.log('IBRA BAZAR checks passed: JavaScript syntax, unique IDs, required UI and project assets.');
